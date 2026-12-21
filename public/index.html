@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusFix BD — বাংলা AI বট ও অ্যাডমিন ড্যাশবোর্ড</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Optional ADMIN_PIN Lock Overlay -->
+  <div id="pinOverlay" class="pin-overlay hidden">
+    <div class="pin-card">
+      <div class="brand-badge">CampusFix BD</div>
+      <h2>অ্যাডমিন প্যানেল লক করা আছে</h2>
+      <p>প্রবেশ করতে আপনার <code>ADMIN_PIN</code> দিন।</p>
+      <form id="pinForm">
+        <input type="password" id="pinInput" placeholder="ADMIN_PIN লিখুন" autocomplete="current-password" required />
+        <button type="submit" class="btn btn-primary full-width">আনলক করুন</button>
+      </form>
+      <p id="pinError" class="error-text hidden"></p>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">CF</div>
+        <div>
+          <h1 id="headerPageName">CampusFix BD</h1>
+          <p id="headerTagline">বাংলা/Banglish AI অর্ডার বট ও অ্যাডমিন ড্যাশবোর্ড</p>
+        </div>
+      </div>
+      <div class="status-pills" id="statusPills">
+        <span class="pill pill-muted">লোড হচ্ছে...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container">
+    <!-- 4 Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="products" role="tab">পণ্য ও স্টক</button>
+      <button class="tab-btn" data-tab="tester" role="tab">লাইভ বট টেস্টার</button>
+      <button class="tab-btn" data-tab="orders" role="tab">অর্ডার <span id="orderCountBadge" class="badge">0</span></button>
+      <button class="tab-btn" data-tab="settings" role="tab">সেটিংস ও Meta গাইড</button>
+    </nav>
+
+    <!-- TAB 1: পণ্য ও স্টক -->
+    <section id="tab-products" class="tab-panel active">
+      <div class="panel-header">
+        <div>
+          <h2>পণ্য / প্যাকেজ ও ১-ক্লিক স্টক কন্ট্রোল</h2>
+          <p class="muted">কোনো পণ্য Off করলে বট নিজে থেকেই সেট করা বিকল্প (Alternative) পণ্য সাজেস্ট করবে।</p>
+        </div>
+        <button id="openAddProductBtn" class="btn btn-primary">+ নতুন পণ্য যোগ করুন</button>
+      </div>
+
+      <div id="categoryFilters" class="chip-row"></div>
+      <div id="productsGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- TAB 2: লাইভ বট টেস্টার -->
+    <section id="tab-tester" class="tab-panel">
+      <div class="tester-layout">
+        <!-- Messenger Chat Tester -->
+        <div class="card chat-card">
+          <div class="card-header-row">
+            <div>
+              <h2>Messenger চ্যাট টেস্টার</h2>
+              <p class="muted">Meta বা Gemini টোকেন ছাড়াই বাংলা/Banglish অর্ডার ফ্লো টেস্ট করুন।</p>
+            </div>
+            <div class="btn-group">
+              <button id="resetChatBtn" class="btn btn-outline btn-sm">চ্যাট রিসেট</button>
+            </div>
+          </div>
+
+          <div class="quick-tests">
+            <span class="muted small">কুইক টেস্ট:</span>
+            <button class="chip-btn quick-chat" data-msg="হ্যালো, মেনু ও দাম দেখান">মেনু দেখাও</button>
+            <button class="chip-btn quick-chat" data-msg="ফ্রি পাইলট ডেমো নেব">পাইলট ডেমো</button>
+            <button class="chip-btn quick-chat" data-msg="অন-ক্যাম্পাস ট্রেনিং ও সেটআপ লাগবে">স্টক আউট টেস্ট</button>
+            <button class="chip-btn quick-chat" data-msg="CampusFix কীভাবে কাজ করে?">পোর্টাল তথ্য</button>
+            <button class="chip-btn quick-chat" data-msg="আমি অ্যাডমিনের সাথে সরাসরি কথা বলতে চাই">হিউম্যান হ্যান্ডঅফ</button>
+          </div>
+
+          <div id="chatMessages" class="chat-box">
+            <div class="msg msg-bot">
+              আসসালামু আলাইকুম! আমি CampusFix BD AI বট। উপরের কুইক বাটনে ক্লিক করুন অথবা বাংলা/Banglish-এ মেসেজ লিখে টেস্ট শুরু করুন।
+            </div>
+          </div>
+
+          <form id="chatForm" class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="বাংলা বা Banglish-এ মেসেজ লিখুন (যেমন: ফ্রি পাইলট ডেমো নেব)..." required />
+            <button type="submit" class="btn btn-primary">পাঠান</button>
+          </form>
+        </div>
+
+        <!-- Post Comment Tester -->
+        <div class="card comment-card">
+          <h2>পোস্ট কমেন্ট অটো-রিপ্লাই ও স্প্যাম টেস্টার</h2>
+          <p class="muted">নরমাল কমেন্টে অটো পাবলিক রিপ্লাই + ইনবক্স Private Reply মেনু যাবে; স্প্যাম/নেগেটিভ কমেন্ট অটো হাইড হবে।</p>
+
+          <div class="quick-tests">
+            <button class="chip-btn quick-comment" data-comment="দাম কত ভাই? বিস্তারিত ইনবক্স করুন">নরমাল কমেন্ট</button>
+            <button class="chip-btn quick-comment" data-comment="একদম ভুয়া সার্ভিস, fake scam">স্প্যাম/নেগেটিভ কমেন্ট</button>
+          </div>
+
+          <form id="commentForm" class="stack-form">
+            <label>
+              <span>কমেন্টকারীর নাম</span>
+              <input type="text" id="commentSender" value="তানভীর আহমেদ" />
+            </label>
+            <label>
+              <span>ফেসবুক পোস্টের কমেন্ট</span>
+              <textarea id="commentInput" rows="3" placeholder="কমেন্ট লিখুন..." required></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary">কমেন্ট টেস্ট করুন</button>
+          </form>
+
+          <div id="commentResult" class="comment-result hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: অর্ডার -->
+    <section id="tab-orders" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>কনফার্ম হওয়া অর্ডার ও বুকিং তালিকা</h2>
+          <p class="muted">মেসেঞ্জার বা টেস্টার থেকে কনফার্ম হওয়া সব অর্ডার এখানে সেভ হয়।</p>
+        </div>
+        <button id="refreshOrdersBtn" class="btn btn-outline">রিফ্রেশ করুন</button>
+      </div>
+
+      <div id="ordersList" class="orders-list"></div>
+
+      <div class="card logs-card">
+        <h3>সাম্প্রতিক SMS ও Telegram নোটিফিকেশন লগ (Safe Log Mode সহ)</h3>
+        <div id="logsList" class="logs-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: সেটিংস ও Meta গাইড -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="settings-layout">
+        <div class="card">
+          <h2>দোকান / পেজ সেটিংস</h2>
+          <form id="settingsForm" class="stack-form">
+            <label>
+              <span>ফেসবুক পেজের নাম</span>
+              <input type="text" id="setPageName" required />
+            </label>
+            <label>
+              <span>ফেসবুক পেজ লিংক</span>
+              <input type="url" id="setPageUrl" />
+            </label>
+            <label>
+              <span>ফেসবুক Page ID</span>
+              <input type="text" id="setPageId" />
+            </label>
+            <label>
+              <span>ওয়েবসাইট / পোর্টাল লিংক</span>
+              <input type="url" id="setPortalUrl" />
+            </label>
+            <label>
+              <span>ব্যবসার ধরন / ক্যাটাগরি</span>
+              <input type="text" id="setCategory" />
+            </label>
+            <label>
+              <span>সার্ভিস / ডেলিভারি এলাকা</span>
+              <input type="text" id="setDeliveryArea" />
+            </label>
+            <label>
+              <span>সার্ভিস / ডেলিভারি চার্জ (টাকা)</span>
+              <input type="number" id="setDeliveryCharge" min="0" />
+            </label>
+            <label>
+              <span>পোস্ট কমেন্ট অটো পাবলিক রিপ্লাই</span>
+              <textarea id="setCommentAutoReply" rows="3"></textarea>
+            </label>
+            <label>
+              <span>স্প্যাম / নেগেটিভ কিওয়ার্ড (কমা দিয়ে আলাদা করুন)</span>
+              <textarea id="setSpamKeywords" rows="2"></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary">সেটিংস সেভ করুন</button>
+          </form>
+        </div>
+
+        <div class="card guide-card">
+          <h2>Meta Webhook কানেক্ট করার ধাপে ধাপে বাংলা গাইড</h2>
+          <div class="info-box">
+            <div><strong>Callback URL:</strong> <code id="guideWebhookUrl">https://your-app.onrender.com/webhook</code></div>
+            <div><strong>Verify Token:</strong> <code id="guideVerifyToken">campusfix_bd_verify_2026</code></div>
+            <div><strong>CampusFix BD Page ID:</strong> <code id="guidePageId">1546347901890482</code></div>
+          </div>
+          <ol class="guide-steps">
+            <li><strong>Render-এ ডিপ্লয় করুন:</strong> এই প্রজেক্টটি GitHub-এ পুশ করে Render-এ Blueprint (<code>render.yaml</code>) দিয়ে ডিপ্লয় করুন এবং লাইভ HTTPS URL নিন।</li>
+            <li><strong>Meta Developer App তৈরি করুন:</strong> <a href="https://developers.facebook.com" target="_blank" rel="noreferrer">developers.facebook.com</a>-এ গিয়ে Business টাইপ অ্যাপ বানান এবং <strong>Messenger</strong> ও <strong>Webhooks</strong> প্রোডাক্ট যোগ করুন।</li>
+            <li><strong>Page Access Token নিন:</strong> Messenger → Access Tokens থেকে আপনার <strong>CampusFix BD</strong> পেজ সিলেক্ট করে Token জেনারেট করুন এবং Render/<code>.env</code>-এ <code>FB_PAGE_ACCESS_TOKEN</code> হিসেবে বসান।</li>
+            <li><strong>App Secret বসান:</strong> App Settings → Basic থেকে <code>App Secret</code> নিয়ে <code>FB_APP_SECRET</code>-এ বসান (এতে <code>X-Hub-Signature-256</code> অটো ভেরিফাই হবে)।</li>
+            <li><strong>Webhook ভেরিফাই করুন:</strong> Callback URL-এ <code>https://your-app.onrender.com/webhook</code> এবং Verify Token দিয়ে Verify করুন।</li>
+            <li><strong>Events সাবস্ক্রাইব করুন:</strong> Messenger-এ <code>messages</code>, <code>messaging_postbacks</code> এবং Page Webhooks-এ <code>feed</code> (কমেন্টের জন্য) সাবস্ক্রাইব করুন।</li>
+            <li><strong>Gemini, SMS ও Telegram (অপশনাল):</strong> <code>GEMINI_API_KEY</code>, <code>BULKSMSBD_API_KEY</code> ও <code>TELEGRAM_BOT_TOKEN</code> সেট করলেই ফুল লাইভ মোড চালু হয়ে যাবে!</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Product Modal -->
+  <div id="productModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="card-header-row">
+        <h3 id="modalTitle">নতুন পণ্য যোগ করুন</h3>
+        <button id="closeModalBtn" class="btn btn-outline btn-sm">বন্ধ করুন</button>
+      </div>
+      <form id="productForm" class="stack-form">
+        <input type="hidden" id="prodId" />
+        <label>
+          <span>পণ্য / প্যাকেজের নাম *</span>
+          <input type="text" id="prodName" required placeholder="যেমন: স্ট্যান্ডার্ড ইউনিভার্সিটি প্ল্যান" />
+        </label>
+        <div class="two-col">
+          <label>
+            <span>ক্যাটাগরি</span>
+            <input type="text" id="prodCategory" required placeholder="যেমন: ক্যাম্পাস প্যাকেজ" />
+          </label>
+          <label>
+            <span>দাম (টাকা)</span>
+            <input type="number" id="prodPrice" min="0" required value="0" />
+          </label>
+        </div>
+        <div class="two-col">
+          <label>
+            <span>ইউনিট / মেয়াদ</span>
+            <input type="text" id="prodUnit" placeholder="মাসিক / এককালীন / পিস" />
+          </label>
+          <label>
+            <span>স্টক না থাকলে বিকল্প পণ্য</span>
+            <select id="prodAlternative"></select>
+          </label>
+        </div>
+        <label>
+          <span>সার্চ কিওয়ার্ড / Aliases (কমা দিয়ে)</span>
+          <input type="text" id="prodAliases" placeholder="demo, pilot, ডেমো" />
+        </label>
+        <label>
+          <span>সংক্ষিপ্ত বিবরণ</span>
+          <textarea id="prodDesc" rows="2"></textarea>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="prodInStock" checked />
+          <span>বর্তমানে স্টকে / অ্যাভেইলেবল আছে</span>
+        </label>
+        <button type="submit" class="btn btn-primary full-width">সেভ করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
